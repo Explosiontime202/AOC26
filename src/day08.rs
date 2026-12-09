@@ -44,11 +44,11 @@ fn find_pw_simple(parameters: &Parameters) -> String {
 }
 
 fn find_char<'a>(buf_storage: &'a Vec<(usize, usize, String)>, pos: usize) -> Option<&'a str> {
-    println!("\t\t\tpos = {pos}, buf_storage = {buf_storage:?}");
+    // println!("\t\t\tpos = {pos}, buf_storage = {buf_storage:?}");
     let idx = buf_storage.partition_point(|&(start, _, _)| start <= pos);
-    println!("\t\t\tidx = {idx}");
+    // println!("\t\t\tidx = {idx}");
     let (start, end, v) = buf_storage.get(idx.checked_sub(1)?)?;
-    println!("\t\t\tstart = {start}, end = {end}");
+    // println!("\t\t\tstart = {start}, end = {end}");
     if pos >= *end {
         return None;
     }
@@ -65,7 +65,7 @@ fn find_pw_smart(parameters: &Parameters) -> String {
     let mut required_steps = Vec::new();
     loop {
         let (start, stop) = *required_ranges.last().unwrap();
-        println!("(start, stop) = {start}, {stop}");
+        // println!("(start, stop) = {start}, {stop}");
         let start_step = ((1 + 4 * start * 2).isqrt() - 1) / 2;
         let stop_step = ((1 + 4 * stop * 2).isqrt() - 1) / 2;
         required_steps.push((start_step, stop_step));
@@ -74,7 +74,7 @@ fn find_pw_smart(parameters: &Parameters) -> String {
             break;
         }
         stop_step_gen -= seed_len;
-        println!("(start_step, stop_step) = {start_step}, {stop_step}");
+        // println!("(start_step, stop_step) = {start_step}, {stop_step}");
         let start_gen = if start_step < seed_len {
             0
         } else {
@@ -83,29 +83,29 @@ fn find_pw_smart(parameters: &Parameters) -> String {
         required_ranges.push((start_gen, stop_step_gen));
     }
 
-    println!("{:?}", required_ranges);
-    println!("{:?}", required_steps);
+    // println!("{:?}", required_ranges);
+    // println!("{:?}", required_steps);
 
-    let mut buf_storage = vec![(0usize, 5usize, parameters.seed.to_owned())];
+    let mut buf_storage = vec![(0usize, seed_len, parameters.seed.to_owned())];
     for (stage_idx, (step_start, step_stop)) in required_steps.iter().enumerate().rev() {
         let (required_start, required_stop) = required_ranges[stage_idx];
         for step in *step_start..=*step_stop {
-            println!("step = {step}");
+            // println!("step = {step}");
             let mut new_buf = String::new();
             let buf_start = step * (step + 1) / 2;
             let buf_end = (step + 1) * (step + 2) / 2;
             let omitted_end = buf_end.saturating_sub(required_stop);
             let omitted_start = required_start.saturating_sub(buf_start);
-            println!("\t{buf_start}, {buf_end}, {required_start}, {required_stop}, {omitted_start}, {omitted_end}");
+            // println!("\t{buf_start}, {buf_end}, {required_start}, {required_stop}, {omitted_start}, {omitted_end}");
             let it_start = step + omitted_end;
             let it_end = step * 2 - omitted_start;
-            println!("\t{it_start}, {it_end}");
+            // println!("\t{it_start}, {it_end}");
             let mut trunc_start = 0;
             let mut have_produced = false;
             for (i, k) in (it_start..=it_end).rev().enumerate() {
-                println!("\t\tk = {k}");
-                if find_char(&buf_storage, 5 + buf_start.max(required_start) + i).is_some() {
-                    println!("\t\tSkipping");
+                // println!("\t\tk = {k}");
+                if find_char(&buf_storage, seed_len + buf_start.max(required_start) + i).is_some() {
+                    // println!("\t\tSkipping");
                     trunc_start += 1;
                     assert!(!have_produced);
                     continue;
@@ -113,16 +113,16 @@ fn find_pw_smart(parameters: &Parameters) -> String {
                 have_produced = true;
                 new_buf.push_str(find_char(&buf_storage, k).unwrap());
             }
-            let lower = 5 + buf_start.max(required_start) + trunc_start;
-            let upper = 5 + buf_end.min(required_stop);
+            let lower = seed_len + buf_start.max(required_start) + trunc_start;
+            let upper = seed_len + buf_end.min(required_stop);
             if lower == upper {
                 continue;
             }
             buf_storage.push((lower, upper, new_buf));
         }
     }
-    println!("Finished buf storage");
-    // println!("{buf_storage:?}");
+    // println!("Finished buf storage");
+    // // println!("{buf_storage:?}");
     (parameters.pw_start - 1..parameters.pw_start + parameters.pw_len - 1)
         .into_iter()
         .map(|k| find_char(&buf_storage, k).expect(&format!("{k}")))
@@ -130,7 +130,7 @@ fn find_pw_smart(parameters: &Parameters) -> String {
 }
 
 pub fn solve_day08(input_data: String) {
-    let input = match parse_input(&input_data) {
+    let mut input = match parse_input(&input_data) {
         Some(input) => input,
         None => {
             eprintln!("Could not parse input!");
@@ -154,13 +154,13 @@ pub fn solve_day08(input_data: String) {
         sol_task1,
         (end_1 - start_1).as_micros()
     );
-    // input.pw_start += 100000000000000;
-    // let start_2 = Instant::now();
-    // let sol_task2 = find_pw_smart(&input);
-    // let end_2 = Instant::now();
-    // println!(
-    //     "Task2:\t{}\tTook: {}µs",
-    //     sol_task2,
-    //     (end_2 - start_2).as_micros()
-    // );
+    input.pw_start += 100000000000000;
+    let start_2 = Instant::now();
+    let sol_task2 = find_pw_smart(&input);
+    let end_2 = Instant::now();
+    println!(
+        "Task2:\t{}\tTook: {}µs",
+        sol_task2,
+        (end_2 - start_2).as_micros()
+    );
 }
