@@ -129,6 +129,22 @@ fn find_pw_smart(parameters: &Parameters) -> String {
         .collect()
 }
 
+fn char_at_super_smart(seed: &[u8], mut p: usize) -> u8 {
+    while p >= seed.len() {
+        let q = p - seed.len();
+        let n = ((8 * q + 1).isqrt() - 1) / 2;
+        p = 2 * n - (q - n * (n + 1) / 2);
+    }
+    seed[p]
+}
+
+fn find_pw_super_smart(par: &Parameters) -> String {
+    let s = par.seed.as_bytes();
+    (par.pw_start - 1..par.pw_start - 1 + par.pw_len)
+        .map(|p| char_at_super_smart(s, p) as char)
+        .collect()
+}
+
 pub fn solve_day08(input_data: String) {
     let mut input = match parse_input(&input_data) {
         Some(input) => input,
@@ -150,17 +166,33 @@ pub fn solve_day08(input_data: String) {
     let sol_task1 = find_pw_smart(&input);
     let end_1 = Instant::now();
     println!(
-        "Task1:\t{}\tTook: {}µs",
+        "Task1:\t\t{}\tTook: {}µs",
         sol_task1,
         (end_1 - start_1).as_micros()
+    );
+    let start_1_ai = Instant::now();
+    let sol_task1_ai = find_pw_super_smart(&input);
+    let end_1_ai = Instant::now();
+    println!(
+        "Task1 (AI):\t{}\tTook: {}µs",
+        sol_task1_ai,
+        (end_1_ai - start_1_ai).as_micros()
     );
     input.pw_start += 100000000000000;
     let start_2 = Instant::now();
     let sol_task2 = find_pw_smart(&input);
     let end_2 = Instant::now();
     println!(
-        "Task2:\t{}\tTook: {}µs",
+        "Task2:\t\t{}\tTook: {}µs",
         sol_task2,
         (end_2 - start_2).as_micros()
+    );
+    let start_2_ai = Instant::now();
+    let sol_task2_ai = find_pw_super_smart(&input);
+    let end_2_ai = Instant::now();
+    println!(
+        "Task2 (AI):\t{}\tTook: {}µs",
+        sol_task2_ai,
+        (end_2_ai - start_2_ai).as_micros()
     );
 }
