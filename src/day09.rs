@@ -168,7 +168,7 @@ impl Index<(usize, usize)> for Mainboard {
     type Output = Trace;
 
     fn index(&self, index: (usize, usize)) -> &Self::Output {
-        let idx = index.0 * self.height + index.1;
+        let idx = index.0 * self.width + index.1;
         &self.traces[idx]
     }
 }
@@ -300,8 +300,8 @@ fn solve_task1(mut input: Mainboard) -> u64 {
     eval_mainboard(&input)
 }
 
-fn coord_to_idx(r: usize, c: usize, height: usize) -> usize {
-    r * height + c
+fn coord_to_idx(r: usize, c: usize, width: usize) -> usize {
+    r * width + c
 }
 
 fn unify(
@@ -321,7 +321,7 @@ fn unify(
     if t == Trace::D {
         return;
     }
-    let idx = coord_to_idx(r, c, mainboard.height);
+    let idx = coord_to_idx(r, c, mainboard.width);
     let (dir_a, dir_b, (na_r, na_c), (nb_r, nb_c)) = match t {
         Trace::V => (UP, DOWN, (r - 1, c), (r + 1, c)),
         Trace::H => (LEFT, RIGHT, (r, c - 1), (r, c + 1)),
@@ -331,8 +331,8 @@ fn unify(
         Trace::AL => (LEFT, UP, (r, c - 1), (r - 1, c)),
         Trace::O | Trace::D => unreachable!(),
     };
-    let na = coord_to_idx(na_r, na_c, mainboard.height);
-    let nb = coord_to_idx(nb_r, nb_c, mainboard.height);
+    let na = coord_to_idx(na_r, na_c, mainboard.width);
+    let nb = coord_to_idx(nb_r, nb_c, mainboard.width);
     let a_equiv = uf.union(idx, na);
     let b_equiv = uf.union(idx, nb);
     *num_sets_left -= (a_equiv as u64) + (b_equiv as u64);
@@ -397,7 +397,7 @@ fn full_solve(mainboard: &mut Mainboard) {
     while !finished.all() {
         for r in 0..mainboard.height {
             for c in 0..mainboard.width {
-                let idx = coord_to_idx(r, c, mainboard.height);
+                let idx = coord_to_idx(r, c, mainboard.width);
                 if finished[idx] {
                     continue;
                 }
@@ -421,7 +421,7 @@ fn full_solve(mainboard: &mut Mainboard) {
 
                 let n_coords = neighbours(r, c, mainboard.height, mainboard.width);
                 let n = n_coords.map(|neighbour| {
-                    neighbour.map(|(r, c)| &options[coord_to_idx(r, c, mainboard.height)])
+                    neighbour.map(|(r, c)| &options[coord_to_idx(r, c, mainboard.width)])
                 });
 
                 if n[LEFT].is_none_or(|left| !left.iter().any(Trace::has_r)) {
@@ -483,7 +483,7 @@ fn full_solve(mainboard: &mut Mainboard) {
                                 return true;
                             }
                             let (other_r, other_c) = n_coords[opt.other_side(dir)].unwrap();
-                            let other_idx = coord_to_idx(other_r, other_c, mainboard.height);
+                            let other_idx = coord_to_idx(other_r, other_c, mainboard.width);
                             let res =
                                 !neighbour
                                     .iter()
@@ -494,7 +494,7 @@ fn full_solve(mainboard: &mut Mainboard) {
                                         num_sets_left > 1
                                             && uf.equiv(
                                                 other_idx,
-                                                coord_to_idx(r_r, r_c, mainboard.height),
+                                                coord_to_idx(r_r, r_c, mainboard.width),
                                             )
                                     });
                             res
