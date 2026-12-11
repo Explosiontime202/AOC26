@@ -7,7 +7,7 @@ use day06::solve_day06;
 use day07::solve_day07;
 use day08::solve_day08;
 use day09::solve_day09;
-// use day10::solve_day10;
+use day10::solve_day10;
 // use day11::solve_day11;
 // use day12::solve_day12;
 
@@ -20,7 +20,7 @@ mod day06;
 mod day07;
 mod day08;
 mod day09;
-// mod day10;
+mod day10;
 // mod day11;
 // mod day12;
 
@@ -69,7 +69,7 @@ fn main() {
         7 => solve_day07(input_data),
         8 => solve_day08(input_data),
         9 => solve_day09(input_data),
-        // 10 => solve_day10(input_data),
+        10 => solve_day10(input_data),
         // 11 => solve_day11(input_data),
         // 12 => solve_day12(input_data),
         _ => todo!("Unsolved day"),

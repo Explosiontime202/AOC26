@@ -6,5 +6,6 @@ edition = "2024"
 [dependencies]
 bit-vec = "0.10.2"
 nalgebra = "0.35.0"
+pathfinding = "4.17.0"
 petgraph = "0.8.3"
 z3 = "0.25.0"
